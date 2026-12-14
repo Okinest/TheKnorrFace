@@ -17,7 +17,7 @@ cp .env.example .env.local
 
 Puis remplir `.env.local` avec la configuration de l'application Web (Console Firebase > Paramètres du projet > Vos applications). Expo charge `.env.local` automatiquement au démarrage : relancer `npx expo start` après chaque modification.
 
-Côté console Firebase : fournisseur **E-mail/Mot de passe** activé dans Authentication, base Firestore en **mode production** (région `eur3`). Les règles de sécurité sont écrites et publiées dans la console (onglet *Règles* de Firestore).
+Côté console Firebase : fournisseur **E-mail/Mot de passe** activé dans Authentication, base Firestore en **mode production** (région `eur3`). Les règles de sécurité sont versionnées dans [`firestore.rules`](firestore.rules) : copier son contenu dans la console (onglet *Règles* de Firestore), puis cliquer sur *Publier*.
 
 ### 2. Démarrer
 
@@ -81,7 +81,7 @@ Le panier de chaque utilisateur est rangé sous son `uid`. L'identifiant du docu
 | Champ | Type | Description |
 | --- | --- | --- |
 | `productId` | string | identifiant de l'article (identique à l'id du document) |
-| `quantity` | number | quantité, entier ≥ 1 (à 0, le document est supprimé) |
+| `quantity` | number | quantité, entier de 1 à 99 (à 0, le document est supprimé) |
 | `addedAt` | number | date d'ajout (ms depuis 1970), pour trier du plus récent au plus ancien |
 
 ### Catalogue commun : `products/{productId}`

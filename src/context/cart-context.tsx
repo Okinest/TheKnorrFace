@@ -2,7 +2,7 @@ import { createContext, useCallback, useMemo, useState, type ReactNode } from "r
 
 import { useAuth } from "@/hooks/use-auth";
 import { useRealtimeCart, type CartState } from "@/hooks/use-realtime-cart";
-import type { CartItem } from "@/models/cart";
+import { CART_MAX_QUANTITY, type CartItem } from "@/models/cart";
 import { deleteCartItem, saveCartItem } from "@/services/cart-service";
 
 export type CartContextValue = {
@@ -42,6 +42,10 @@ export function CartProvider({ children }: Props) {
     (productId: string) => {
       if (uid === null) return;
       const existing = items.find((item) => item.productId === productId);
+      if (existing && existing.quantity >= CART_MAX_QUANTITY) {
+        setWriteError(`Quantité maximale atteinte : ${CART_MAX_QUANTITY} par article.`);
+        return;
+      }
       write(
         saveCartItem(uid, {
           productId,

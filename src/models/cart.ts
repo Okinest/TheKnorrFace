@@ -3,6 +3,9 @@ import type { Product } from "@/models/product";
 // Une ligne du panier : l'article et sa quantité
 export type CartLine = Product & { quantity: number };
 
+// Quantité maximale d'un article, identique à la limite de firestore.rules
+export const CART_MAX_QUANTITY = 99;
+
 export type CartItem = {
   productId: string;
   quantity: number;

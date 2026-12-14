@@ -7,7 +7,7 @@ import { CartErrorBanner } from "@/components/cart-error-banner";
 import { StatusMessage } from "@/components/status-message";
 import { useCart } from "@/hooks/use-cart";
 import { useProducts } from "@/hooks/use-products";
-import { cartTotal, toCartLines } from "@/models/cart";
+import { CART_MAX_QUANTITY, cartTotal, toCartLines } from "@/models/cart";
 import { formatPrice, groupByCategory } from "@/models/product";
 
 export default function CartScreen() {
@@ -48,7 +48,12 @@ export default function CartScreen() {
             <View style={styles.quantity}>
               <QuantityButton symbol="−" label={`Retirer un ${item.title}`} onPress={() => removeFromCart(item.id)} />
               <Text style={styles.qtyValue}>{item.quantity}</Text>
-              <QuantityButton symbol="+" label={`Ajouter un ${item.title}`} onPress={() => addToCart(item.id)} />
+              <QuantityButton
+                symbol="+"
+                label={`Ajouter un ${item.title}`}
+                disabled={item.quantity >= CART_MAX_QUANTITY}
+                onPress={() => addToCart(item.id)}
+              />
             </View>
           </View>
         )}
@@ -72,14 +77,18 @@ export default function CartScreen() {
   );
 }
 
-function QuantityButton({ symbol, label, onPress }: { symbol: string; label: string; onPress: () => void }) {
+type QuantityButtonProps = { symbol: string; label: string; disabled?: boolean; onPress: () => void };
+
+function QuantityButton({ symbol, label, disabled = false, onPress }: QuantityButtonProps) {
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
+      accessibilityState={{ disabled }}
+      disabled={disabled}
       onPress={onPress}
       hitSlop={4}
-      style={({ pressed }) => [styles.qtyButton, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.qtyButton, pressed && styles.pressed, disabled && styles.disabled]}
     >
       <Text style={styles.qtyText}>{symbol}</Text>
     </Pressable>
@@ -113,6 +122,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   pressed: { opacity: pressedOpacity },
+  disabled: { opacity: 0.4 },
   qtyText: { color: colors.text, fontSize: 18, fontWeight: "600" },
   qtyValue: { minWidth: 24, textAlign: "center", color: colors.text, fontSize: 15, fontVariant: ["tabular-nums"] },
   empty: { color: colors.textSecondary, textAlign: "center", paddingVertical: 40, fontSize: 15 },
