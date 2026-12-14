@@ -1,0 +1,60 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // ---------- Panier : users/{uid}/cart/{productId} ----------
+    function validCartItem(productId) {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['productId', 'quantity', 'addedAt'])
+        && d.keys().hasAll(['productId', 'quantity', 'addedAt'])
+        && d.productId is string && d.productId == productId
+        && d.productId.size() <= 40
+        && d.quantity is int && d.quantity >= 1 && d.quantity <= 99
+        && d.addedAt is number;
+    }
+
+    match /users/{userId}/cart/{productId} {
+      allow read, delete: if signedIn() && request.auth.uid == userId;
+      allow create, update: if signedIn() && request.auth.uid == userId
+        && validCartItem(productId);
+    }
+
+    // ---------- Catalogue commun : products/{productId} ----------
+    function validProduct() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['title', 'description', 'price', 'category', 'brand',
+                               'image', 'inStock', 'ownerId', 'createdAt'])
+        && d.keys().hasAll(['title', 'description', 'price', 'category', 'brand',
+                            'image', 'inStock', 'ownerId', 'createdAt'])
+        && d.title is string && d.title.size() >= 1 && d.title.size() <= 80
+        && d.description is string && d.description.size() <= 500
+        && d.price is number && d.price > 0 && d.price <= 10000
+        && d.category in ['men', 'women', 'kids', 'accessories']
+        && d.brand is string && d.brand.size() <= 40
+        && d.image is string && d.image.size() <= 500 && d.image.matches('https?://.+')
+        && d.inStock is bool
+        && d.ownerId is string
+        && d.createdAt is number;
+    }
+
+    match /products/{productId} {
+      allow read: if signedIn();
+
+      allow create: if signedIn()
+        && request.resource.data.ownerId == request.auth.uid
+        && validProduct();
+
+      allow update: if signedIn()
+        && resource.data.ownerId == request.auth.uid
+        && request.resource.data.ownerId == resource.data.ownerId
+        && request.resource.data.createdAt == resource.data.createdAt
+        && validProduct();
+
+      allow delete: if signedIn() && resource.data.ownerId == request.auth.uid;
+    }
+  }
+}
